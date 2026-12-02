@@ -48,7 +48,7 @@ export async function installFonts(
 /**
  * Removes cached font files, returning how many went.
  *
- * With no families, the whole cache directory goes — runtime downloads live there too, and "uninstall fonts" means all of them. With families, only their files are deleted, identified by the slug every cache file starts with.
+ * With no families, the whole cache directory goes — runtime downloads live there too, and "uninstall fonts" means all of them. With families, only their files are deleted, identified by the slug in each cache file's name.
  */
 export async function uninstallFonts(
   families?: readonly string[],
@@ -68,10 +68,11 @@ export async function uninstallFonts(
   let removed = 0
   for (const requested of families) {
     const family = normalizeFontFamily(requested)
-    const prefix = `${slugFor(family)}-`
+    const slug = slugFor(family)
     let names: string[]
     try {
-      names = readdirSync(dir).filter((name) => name.startsWith(prefix))
+      // Compared whole: as a prefix, "Noto-Sans" would also match every "Noto-Sans-JP" file.
+      names = readdirSync(dir).filter((name) => CACHED_FONT.exec(name)?.[1] === slug)
     } catch {
       continue
     }
