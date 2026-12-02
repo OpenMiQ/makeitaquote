@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { AvatarFetcher } from './avatar'
 import {
@@ -131,6 +131,12 @@ describe('loadAvatar', () => {
     expect(first?.width).toBeGreaterThan(0)
     expect(second).toBe(first)
     expect(bytes.length).toBeGreaterThan(0)
+  })
+
+  it('reads a file: URL from disk', async () => {
+    const image = await loadAvatar(pathToFileURL(DEMO_PNG))
+
+    expect(image?.width).toBeGreaterThan(0)
   })
 
   it('accepts a URL instance, keyed the same as its string form', async () => {
