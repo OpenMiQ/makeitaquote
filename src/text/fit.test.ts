@@ -4,6 +4,8 @@ import { segmentText } from '../__fixtures__/segments'
 import { RenderError } from '../core/errors'
 import type { TextOverflow } from '../theme/types'
 import { fitText } from './fit'
+import { segmentWidth } from './measure'
+import { segmentStyledText } from './segment'
 import { lineToString } from './wrap'
 
 /**
@@ -103,6 +105,64 @@ describe('fitText', () => {
 
     expect(result.lines).toHaveLength(5)
     expect(result.truncated).toBe(true)
+  })
+
+  describe('the truncated last line', () => {
+    // Bold text is twice as wide as plain, so measuring it without its style would undercount.
+    const boldWide = (fontSize: number) => {
+      const plain = fakeMeasurer(fontSize / 2)
+      return {
+        measureText: (text: string, style?: { bold?: boolean }) => ({
+          width: plain.measureText(text).width * (style?.bold ? 2 : 1),
+        }),
+      }
+    }
+    const fixed = options({ maxFontSize: 10, minFontSize: 10, maxLines: 1, measurerFor: boldWide })
+
+    it('puts the ellipsis in the style of the text it ends', () => {
+      const result = fitText(
+        segmentStyledText([{ value: 'aaaa\nb', style: { bold: true } }]),
+        fixed,
+      )
+      const last = result.lines.at(-1) ?? []
+
+      expect(last.map((s) => (s.kind === 'text' ? s.value : s.raw)).join('')).toBe('aaaa…')
+      expect(last.every((s) => s.kind === 'text' && s.style?.bold)).toBe(true)
+    })
+
+    it('still fits the box when measured in its own style', () => {
+      const result = fitText(
+        segmentStyledText([{ value: 'aaaaaaaaaa\nb', style: { bold: true } }]),
+        fixed,
+      )
+      const last = result.lines.at(-1) ?? []
+      const width = last.reduce((sum, s) => sum + segmentWidth(s, boldWide(10), fakeMetrics(10)), 0)
+
+      expect(lineToString(last)).toContain('…')
+      expect(last.every((s) => s.kind === 'text' && s.style?.bold)).toBe(true)
+      expect(width).toBeLessThanOrEqual(100)
+    })
+
+    it('counts an emoji with its side margins', () => {
+      // Each emoji is 10 + 2 × 2.5 = 15 wide: six fill 90 of the 95, which leaves no room for the 10-wide ellipsis.
+      const result = fitText(
+        segmentText('👼👼👼👼👼👼\nb'),
+        options({
+          maxWidth: 95,
+          maxFontSize: 10,
+          minFontSize: 10,
+          maxLines: 1,
+          metricsFor: (size) => fakeMetrics(size, 0.25),
+        }),
+      )
+      const last = result.lines.at(-1) ?? []
+      const width = last.reduce(
+        (sum, s) => sum + segmentWidth(s, fakeMeasurer(5), fakeMetrics(10, 0.25)),
+        0,
+      )
+
+      expect(width).toBeLessThanOrEqual(95)
+    })
   })
 
   it('ignores the cap once the text already fits under it', () => {
