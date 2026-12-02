@@ -174,6 +174,12 @@ function invisible(color: ColorInput, field: string): boolean {
   return isTransparent(parseColor(color, field))
 }
 
+/** The families `prepareFonts` fetched as fallbacks (`autoFont.families`) go first, then the defaults. */
+function fallbackFamilies(options: RenderOptions): readonly string[] {
+  const families = typeof options.autoFont === 'object' ? options.autoFont.families : undefined
+  return families ? [...families, ...DEFAULT_FONT_FAMILIES] : DEFAULT_FONT_FAMILIES
+}
+
 /** The plain text of a run of segments, for coverage probing. */
 function plainText(segments: readonly Segment[]): string {
   return segments.map((s) => (s.kind === 'text' ? s.value : '')).join('')
@@ -201,7 +207,7 @@ function drawQuote(
   const quoted = applyInlineQuotes(segments, theme)
 
   // A display font with no Japanese coverage would otherwise draw the quote as a row of boxes. Anything it cannot handle falls through to a family that can, while its own glyphs are still used for everything else.
-  const stack = coveringStack(theme.text.font, plainText(quoted), DEFAULT_FONT_FAMILIES)
+  const stack = coveringStack(theme.text.font, plainText(quoted), fallbackFamilies(options))
 
   const result = fitText(quoted, {
     maxWidth: area.width,
