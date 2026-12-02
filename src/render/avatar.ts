@@ -72,7 +72,8 @@ async function loadCached(key: string, options: LoadAvatarOptions): Promise<Imag
       cache.remember(key, image)
       return image
     } catch {
-      cache.rememberFailure(key)
+      // An abort says nothing about the asset itself; remembering it would hide the image from the next render as well.
+      if (!options.signal?.aborted) cache.rememberFailure(key)
       return null
     }
   })

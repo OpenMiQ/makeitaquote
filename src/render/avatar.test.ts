@@ -102,6 +102,20 @@ describe('loadAvatar', () => {
     expect(avatarCacheInfo().failures).toBe(1)
   })
 
+  it('does not remember a load that was aborted as a failure', async () => {
+    const controller = new AbortController()
+    controller.abort()
+    const aborted: AvatarFetcher = async (_url, signal) => {
+      signal?.throwIfAborted()
+      return redSquare()
+    }
+
+    await loadAvatar('https://cdn.test/x.png', { fetcher: aborted, signal: controller.signal })
+    const image = await loadAvatar('https://cdn.test/x.png', { fetcher: countingFetcher() })
+
+    expect(image).not.toBeNull()
+  })
+
   it('never touches the fetcher for a Buffer source', async () => {
     const fetcher = countingFetcher()
 

@@ -121,6 +121,20 @@ describe('loadEmoji', () => {
     expect(emojiCacheInfo().failures).toBe(1)
   })
 
+  it('does not remember a load that was aborted as a failure', async () => {
+    const controller = new AbortController()
+    controller.abort()
+    const aborted = async (_url: string, signal?: AbortSignal) => {
+      signal?.throwIfAborted()
+      return pixel
+    }
+
+    await loadEmoji('https://cdn.test/x.png', { fetcher: aborted, signal: controller.signal })
+    const image = await loadEmoji('https://cdn.test/x.png', { fetcher: countingFetcher() })
+
+    expect(image).not.toBeNull()
+  })
+
   it('always refetches once caching is disabled', async () => {
     configureEmojiCache({ enabled: false })
     const fetcher = countingFetcher()

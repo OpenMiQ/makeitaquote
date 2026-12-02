@@ -105,7 +105,8 @@ export async function loadEmoji(url: string, options: PrefetchOptions = {}): Pro
       emojiCache.remember(url, image)
       return image
     } catch {
-      emojiCache.rememberFailure(url)
+      // An abort says nothing about the asset itself; remembering it would hide the image from the next render as well.
+      if (!options.signal?.aborted) emojiCache.rememberFailure(url)
       return null
     }
   })
