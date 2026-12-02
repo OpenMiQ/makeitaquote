@@ -42,8 +42,9 @@ interface ResolvedMisskey {
 function resolveMisskey(options: SegmentOptions): ResolvedMisskey {
   const config = options.misskey
 
-  if (typeof config === 'string') return { instances: hostsOf(config), remote: true }
-  if (Array.isArray(config)) return { instances: hostsOf(config), remote: true }
+  if (typeof config === 'string' || Array.isArray(config)) {
+    return { instances: hostsOf(config), remote: true }
+  }
   if (!config) return { instances: [], remote: true }
 
   return {

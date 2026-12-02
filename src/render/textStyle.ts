@@ -28,7 +28,7 @@ export function resolvedWeight(base: FontWeight, bold: boolean | undefined): Fon
  */
 const syntheticFamilies = new Map<string, boolean>()
 
-function detect(ctx: SKRSContext2D, family: string): boolean {
+function hasSyntheticBold(ctx: SKRSContext2D, family: string): boolean {
   const cached = syntheticFamilies.get(family)
   if (cached !== undefined) return cached
 
@@ -57,7 +57,7 @@ export function syntheticBoldWidth(
   fontSize: number,
 ): number {
   if (!isBold(weight)) return 0
-  if (!detect(ctx, family)) return 0
+  if (!hasSyntheticBold(ctx, family)) return 0
 
   const heaviness = typeof weight === 'number' ? Math.min(1, (weight - 500) / 400) : 0.75
   return fontSize * 0.045 * heaviness
