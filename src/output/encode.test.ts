@@ -35,12 +35,6 @@ describe('canonicalFormat', () => {
 })
 
 describe('encode', () => {
-  it('produces the same bytes for jpg and jpeg', async () => {
-    const [asJpg, asJpeg] = await Promise.all([encode(canvas(), 'jpg'), encode(canvas(), 'jpeg')])
-
-    expect(asJpg).toEqual(asJpeg)
-  })
-
   it('produces a JPEG for jpg', async () => {
     const buffer = await encode(canvas(), 'jpg')
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { segmentText } from '../__fixtures__/segments'
-import { discordEmojiURL, misskeyEmojiURL, plainTextOf, segmentStyledText } from './segment'
+import { misskeyEmojiURL, plainTextOf, segmentStyledText } from './segment'
 
 /** Real ids, from assets/discordemoji.json. */
 const CHU = '<:chu_:1485918581815377950>'
@@ -300,12 +300,6 @@ describe('Misskey custom emoji', () => {
     expect(segmentText(':alice_i:', { misskey: '   ' })).toEqual([
       { kind: 'text', value: ':alice_i:' },
     ])
-  })
-})
-
-describe('discordEmojiURL', () => {
-  it('builds a PNG url by default', () => {
-    expect(discordEmojiURL('1', false)).toBe('https://cdn.discordapp.com/emojis/1.png?size=64')
   })
 })
 

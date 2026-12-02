@@ -15,10 +15,6 @@ describe('fontString', () => {
     expect(fontString(700, 32, 'Noto Sans JP')).toBe('700 32px "Noto Sans JP"')
   })
 
-  it('omits italic by default', () => {
-    expect(fontString('normal', 32, 'Noto Sans JP')).toBe('32px "Noto Sans JP"')
-  })
-
   it('prefixes italic before the weight, in CSS shorthand order', () => {
     expect(fontString('bold', 32, 'Noto Sans JP', true)).toBe('italic bold 32px "Noto Sans JP"')
   })

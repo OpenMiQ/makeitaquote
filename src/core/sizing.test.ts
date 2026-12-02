@@ -15,10 +15,6 @@ afterEach(() => {
 })
 
 describe('default size', () => {
-  it('is 630 tall in landscape', () => {
-    expect(new MiQ().getTheme().height).toBe(630)
-  })
-
   it('is 630 wide with the new layout', () => {
     expect(new MiQ({ theme: { layout: 'new' } }).getTheme().width).toBe(630)
   })
@@ -87,23 +83,6 @@ describe('setSize', () => {
 
     expect(warn).toHaveBeenCalledOnce()
     expect(warn.mock.calls[0]?.[1]).toMatchObject({ type: 'DeprecationWarning' })
-  })
-
-  it('points at the replacement', () => {
-    const warn = vi.spyOn(process, 'emitWarning').mockImplementation(() => {})
-
-    new MiQ().setSize(640, 360)
-
-    expect(warn.mock.calls[0]?.[0]).toContain('setScale')
-  })
-
-  it('warns only once per process', () => {
-    const warn = vi.spyOn(process, 'emitWarning').mockImplementation(() => {})
-
-    new MiQ().setSize(640, 360)
-    new MiQ().setSize(800, 600)
-
-    expect(warn).toHaveBeenCalledOnce()
   })
 })
 

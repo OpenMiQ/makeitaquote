@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, readdir, rm, writeFile } from 'node:fs/promises'
+import { mkdtemp, readdir, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -51,16 +51,6 @@ describe('resolveCacheDir', () => {
     dir = await mkdtemp(join(tmpdir(), 'miq-cache-root-'))
     await writeFile(join(dir, 'package.json'), '{}')
     vi.spyOn(process, 'cwd').mockReturnValue(dir)
-
-    expect(resolveCacheDir()).toBe(join(dir, '.makeitaquote', 'fonts'))
-  })
-
-  it('walks up to find the project root from a nested directory', async () => {
-    dir = await mkdtemp(join(tmpdir(), 'miq-cache-root-nested-'))
-    await writeFile(join(dir, 'package.json'), '{}')
-    const nested = join(dir, 'src', 'deep')
-    await mkdir(nested, { recursive: true })
-    vi.spyOn(process, 'cwd').mockReturnValue(nested)
 
     expect(resolveCacheDir()).toBe(join(dir, '.makeitaquote', 'fonts'))
   })

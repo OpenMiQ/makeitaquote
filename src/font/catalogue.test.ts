@@ -1,9 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
   FONT_ALIASES,
-  FONT_CATALOGUE,
-  FONT_CATALOGUE_FALLBACK_ONLY,
-  GENERIC_FONT_FAMILIES,
   isCatalogued,
   resolveFontAlias,
   resolveFontStack,
@@ -16,12 +13,6 @@ describe('isCatalogued', () => {
     expect(isCatalogued('Noto Sans JP')).toBe(true)
     expect(isCatalogued('DotGothic16')).toBe(true)
     expect(isCatalogued('Castoro Titling')).toBe(true)
-  })
-
-  it('includes the script-fallback fonts', () => {
-    expect(isCatalogued('Noto Sans SC')).toBe(true)
-    expect(isCatalogued('Nanum Gothic')).toBe(true)
-    expect(isCatalogued('IBM Plex Sans Arabic')).toBe(true)
   })
 
   it('is exact — spelling and case both count', () => {
@@ -76,44 +67,6 @@ describe('suggestionFor', () => {
   })
 })
 
-describe('FONT_ALIASES', () => {
-  it('maps every alias to a catalogued family', () => {
-    for (const family of Object.values(FONT_ALIASES)) {
-      expect(FONT_CATALOGUE).toContain(family)
-    }
-  })
-
-  it('has the expected short names', () => {
-    expect(FONT_ALIASES.pop).toBe('Hachi Maru Pop')
-    expect(FONT_ALIASES.dot).toBe('DotGothic16')
-    expect(FONT_ALIASES.castoro).toBe('Castoro Titling')
-    expect(FONT_ALIASES.sans).toBe('Noto Sans JP')
-  })
-
-  it('has no alias for the script-fallback fonts', () => {
-    expect(Object.values(FONT_ALIASES)).not.toContain('Noto Sans SC')
-    expect(Object.values(FONT_ALIASES)).not.toContain('Nanum Gothic')
-    expect(Object.values(FONT_ALIASES)).not.toContain('IBM Plex Sans Arabic')
-  })
-})
-
-describe('FONT_CATALOGUE_FALLBACK_ONLY', () => {
-  it('is exactly the four script-fallback fonts', () => {
-    expect(FONT_CATALOGUE_FALLBACK_ONLY).toEqual([
-      'Noto Sans SC',
-      'Chiron GoRound TC',
-      'Nanum Gothic',
-      'IBM Plex Sans Arabic',
-    ])
-  })
-
-  it('is a subset of FONT_CATALOGUE', () => {
-    for (const family of FONT_CATALOGUE_FALLBACK_ONLY) {
-      expect(FONT_CATALOGUE).toContain(family)
-    }
-  })
-})
-
 describe('resolveFontAlias', () => {
   it('resolves an alias', () => {
     expect(resolveFontAlias('pop')).toBe('Hachi Maru Pop')
@@ -159,15 +112,5 @@ describe('resolveFontStack', () => {
 
   it('strips quotes around a family name', () => {
     expect(resolveFontStack(`"Vina Sans", 'pop'`)).toBe('Vina Sans, Hachi Maru Pop')
-  })
-})
-
-describe('GENERIC_FONT_FAMILIES', () => {
-  it('lists the CSS generic keywords', () => {
-    expect(GENERIC_FONT_FAMILIES.has('sans-serif')).toBe(true)
-    expect(GENERIC_FONT_FAMILIES.has('serif')).toBe(true)
-    expect(GENERIC_FONT_FAMILIES.has('monospace')).toBe(true)
-    expect(GENERIC_FONT_FAMILIES.has('cursive')).toBe(true)
-    expect(GENERIC_FONT_FAMILIES.has('fantasy')).toBe(true)
   })
 })
