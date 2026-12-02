@@ -44,7 +44,7 @@ export interface CliDeps {
   uninstallTwemoji?: () => Promise<void>
   twemojiInfo?: () => Promise<TwemojiInfo>
   latestTwemojiVersion?: () => Promise<string | null>
-  installFonts?: (families: readonly string[]) => Promise<FontInstallResult[]>
+  installFonts?: typeof installFonts
   uninstallFonts?: (families?: readonly string[]) => Promise<number>
   listInstalledFonts?: () => InstalledFont[]
   pruneFonts?: (families?: readonly string[]) => Promise<PruneResult[]>
@@ -389,14 +389,22 @@ export async function updateCommand(deps: CliDeps, io: CliIo): Promise<number> {
     }
   }
 
-  const outdatedFamilies = fontStatuses
-    .filter((status) => status.outdated)
-    .map((status) => status.family)
+  const outdatedFonts = fonts.filter((font) =>
+    fontStatuses.some((status) => status.outdated && status.family === font.family),
+  )
+  const outdatedFamilies = outdatedFonts.map((font) => font.family)
 
   if (outdatedFamilies.length > 0) {
     didAnything = true
     io.line('Fonts')
-    const results = await (deps.installFonts ?? installFonts)(outdatedFamilies)
+    const install = deps.installFonts ?? installFonts
+    const results: FontInstallResult[] = []
+    // Reinstalled in the weights already on disk: the prune below deletes the old version's files, so any weight left out here would be lost.
+    for (const font of outdatedFonts) {
+      results.push(
+        ...(await install([font.family], { weights: font.weights, italic: font.italic })),
+      )
+    }
     for (const result of results) {
       if (result.ok) io.line(`  ✓ ${result.family}`)
       else {

@@ -618,8 +618,18 @@ describe('update', () => {
     expect(spy.lines.join('\n')).toContain('updated to 17.0.3')
   })
 
-  it('reinstalls and prunes an outdated font family', async () => {
+  it('reinstalls an outdated font family in the weights it had, then prunes it', async () => {
     const d = deps()
+    d.listInstalledFonts = vi.fn((): InstalledFont[] => [
+      {
+        family: 'M PLUS Rounded 1c',
+        files: 2,
+        bytes: 1_048_576,
+        weights: [400, 900],
+        italic: true,
+        version: 'v15',
+      },
+    ])
     d.checkFontUpdates = vi.fn(async (installed) =>
       installed.map((font) => ({
         family: font.family,
@@ -632,7 +642,10 @@ describe('update', () => {
 
     await run(['update'], d, spy)
 
-    expect(d.installFonts).toHaveBeenCalledWith(['M PLUS Rounded 1c'])
+    expect(d.installFonts).toHaveBeenCalledWith(['M PLUS Rounded 1c'], {
+      weights: [400, 900],
+      italic: true,
+    })
     expect(d.pruneFonts).toHaveBeenCalledWith(['M PLUS Rounded 1c'])
   })
 
