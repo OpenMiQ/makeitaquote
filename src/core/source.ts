@@ -7,7 +7,7 @@ import {
 } from '@makeitaquote/utils/discord'
 import { stripDiscordMarkdown } from '../text/discordMarkdown'
 import { ValidationError } from './errors'
-import { emptyQuote, resolveMarkdownMode, resolveQuoteText, translateLegacyStrip } from './quote'
+import { emptyQuote, resolveQuoteText, translateLegacyStrip } from './quote'
 import type { MarkdownMode, MessageLike, MessageSourceOptions, QuoteData } from './types'
 
 function isMessageLike(value: unknown): value is MessageLike {
@@ -37,13 +37,9 @@ export function fromMessage(
     )
   }
 
-  const preferGlobalAvatar = options.avatar === 'global'
-  const preferGlobalName = options.name === 'global'
-
   const guildAvatar = message.member ? avatarURL(message.member) : null
   const userAvatar = avatarURL(message.author)
 
-  const quote = emptyQuote()
   const withMentions =
     options.resolveMentions === false
       ? message.content
@@ -52,20 +48,20 @@ export function fromMessage(
           message,
           typeof options.resolveMentions === 'object' ? options.resolveMentions : {},
         )
-  const mode = resolveMarkdownMode(
-    [options.markdown, translateLegacyStrip(options.stripDiscordMarkdown), globalMarkdown],
-    'raw',
-  )
-  const resolvedText = resolveQuoteText(withMentions, mode, () =>
-    stripDiscordMarkdown(withMentions),
-  )
-  quote.text = resolvedText.text
-  quote.markdown = resolvedText.markdown
-  quote.username = formatUsername(message.author)
-  quote.displayName = preferGlobalName
-    ? (globalName(message) ?? guildName(message) ?? message.author.username)
-    : (guildName(message) ?? globalName(message) ?? message.author.username)
-  quote.avatar = preferGlobalAvatar ? (userAvatar ?? guildAvatar) : (guildAvatar ?? userAvatar)
+  const mode =
+    options.markdown ??
+    translateLegacyStrip(options.stripDiscordMarkdown) ??
+    globalMarkdown ??
+    'raw'
 
-  return quote
+  return {
+    ...emptyQuote(),
+    ...resolveQuoteText(withMentions, mode, () => stripDiscordMarkdown(withMentions)),
+    username: formatUsername(message.author),
+    displayName:
+      options.name === 'global'
+        ? (globalName(message) ?? guildName(message) ?? message.author.username)
+        : (guildName(message) ?? globalName(message) ?? message.author.username),
+    avatar: options.avatar === 'global' ? (userAvatar ?? guildAvatar) : (guildAvatar ?? userAvatar),
+  }
 }

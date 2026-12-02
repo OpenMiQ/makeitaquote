@@ -96,8 +96,8 @@ function wrapAt(
     maxWidth: options.maxWidth,
     measurer,
     metrics,
-    ...(options.phraseBreak === undefined ? {} : { phraseBreak: options.phraseBreak }),
-    ...(options.locale === undefined ? {} : { locale: options.locale }),
+    phraseBreak: options.phraseBreak,
+    locale: options.locale,
   })
 }
 

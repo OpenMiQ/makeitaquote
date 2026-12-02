@@ -1,7 +1,7 @@
 import { resolveNoteText } from '@makeitaquote/utils/mfm'
 import { stripMfm } from '../text/mfm'
 import { ValidationError } from './errors'
-import { emptyQuote, resolveMarkdownMode, resolveQuoteText, translateLegacyStrip } from './quote'
+import { emptyQuote, resolveQuoteText, translateLegacyStrip } from './quote'
 import type { MarkdownMode, NoteLike, NoteSourceOptions, QuoteData } from './types'
 
 function isNoteLike(value: unknown): value is NoteLike {
@@ -38,17 +38,13 @@ export function fromNote(
 
   const source = resolveNoteText(note, options.preferCw)
 
-  const quote = emptyQuote()
-  const mode = resolveMarkdownMode(
-    [options.markdown, translateLegacyStrip(options.stripMfm), globalMarkdown],
-    false,
-  )
-  const resolvedText = resolveQuoteText(source, mode, () => stripMfm(source))
-  quote.text = resolvedText.text
-  quote.markdown = resolvedText.markdown
-  quote.username = handle(note.user)
-  quote.displayName = note.user.name || note.user.username
-  quote.avatar = note.user.avatarUrl ?? null
+  const mode = options.markdown ?? translateLegacyStrip(options.stripMfm) ?? globalMarkdown ?? false
 
-  return quote
+  return {
+    ...emptyQuote(),
+    ...resolveQuoteText(source, mode, () => stripMfm(source)),
+    username: handle(note.user),
+    displayName: note.user.name || note.user.username,
+    avatar: note.user.avatarUrl ?? null,
+  }
 }

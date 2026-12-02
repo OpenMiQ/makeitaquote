@@ -1,7 +1,7 @@
 import { plainTextOf } from '../text/segment'
 import { parseTwitterText } from '../text/twitterText'
 import { ValidationError } from './errors'
-import { emptyQuote, resolveMarkdownMode, resolveQuoteText } from './quote'
+import { emptyQuote, resolveQuoteText } from './quote'
 import type { MarkdownMode, QuoteData, TweetLike, TweetSourceOptions } from './types'
 
 function isTweetLike(value: unknown): value is TweetLike {
@@ -28,16 +28,13 @@ export function fromTweet(
     })
   }
 
-  const quote = emptyQuote()
-  const mode = resolveMarkdownMode([options.markdown, globalMarkdown], 'raw')
-  const resolvedText = resolveQuoteText(tweet.text, mode, () =>
-    plainTextOf(parseTwitterText(tweet.text)),
-  )
-  quote.text = resolvedText.text
-  quote.markdown = resolvedText.markdown
-  quote.username = tweet.author.username
-  quote.displayName = tweet.author.name || tweet.author.username
-  quote.avatar = tweet.author.avatarUrl ?? null
+  const mode = options.markdown ?? globalMarkdown ?? 'raw'
 
-  return quote
+  return {
+    ...emptyQuote(),
+    ...resolveQuoteText(tweet.text, mode, () => plainTextOf(parseTwitterText(tweet.text))),
+    username: tweet.author.username,
+    displayName: tweet.author.name || tweet.author.username,
+    avatar: tweet.author.avatarUrl ?? null,
+  }
 }

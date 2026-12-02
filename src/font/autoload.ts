@@ -83,9 +83,9 @@ export async function useFont(requested: string, options: EnsureOptions = {}): P
   let faces: FontFace[]
   try {
     faces = await resolveGoogleFont(family, {
-      ...(options.weights ? { weights: options.weights } : {}),
-      ...(options.italic === undefined ? {} : { italic: options.italic }),
-      ...(options.signal ? { signal: options.signal } : {}),
+      weights: options.weights,
+      italic: options.italic,
+      signal: options.signal,
     })
   } catch (cause) {
     // The CSS API is unreachable — an air-gapped machine with the family already installed (`miq install fonts`) should still render.
@@ -129,8 +129,8 @@ export async function installFont(
   try {
     faces = await resolveGoogleFont(family, {
       weights,
-      ...(options.italic === undefined ? {} : { italic: options.italic }),
-      ...(options.signal ? { signal: options.signal } : {}),
+      italic: options.italic,
+      signal: options.signal,
     })
   } catch (cause) {
     warnOnce(`resolve:${family}`, `makeitaquote: ${errorMessage(cause)}`)

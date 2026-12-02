@@ -20,19 +20,6 @@ export function emptyQuote(): QuoteData {
 }
 
 /**
- * Picks the effective `MarkdownMode` from most to least specific, stopping at the first one actually set: an explicit per-call option, then whatever else is offered (a legacy boolean translated to its equivalent mode, a global `MiQOptions.markdown` default, …), finally falling back to the value that preserves each source's historical behaviour.
- */
-export function resolveMarkdownMode(
-  candidates: ReadonlyArray<MarkdownMode | undefined>,
-  fallback: MarkdownMode,
-): MarkdownMode {
-  for (const candidate of candidates) {
-    if (candidate !== undefined) return candidate
-  }
-  return fallback
-}
-
-/**
  * Translates a legacy `stripDiscordMarkdown`/`stripMfm` boolean into the equivalent `MarkdownMode` — both booleans mean "strip" when true, "quote exactly as written" when false. `undefined` (not set) stays `undefined` so it defers to the next fallback instead of pinning `'raw'`.
  */
 export function translateLegacyStrip(flag: boolean | undefined): MarkdownMode | undefined {

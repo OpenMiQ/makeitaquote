@@ -46,17 +46,9 @@ export async function resolveWatermarkImage(value: string): Promise<Buffer | URL
  * The real renderer behind `miq render` — builds a `MiQ` from flag values and encodes it. Kept separate from `renderCommand` (in `commands.ts`) so tests can inject a fake here instead of actually drawing a canvas.
  */
 export async function renderToBuffer(input: RenderInput): Promise<Buffer> {
-  const theme =
-    input.theme === undefined && input.layout === undefined
-      ? undefined
-      : {
-          ...(input.theme !== undefined ? { extends: input.theme } : {}),
-          ...(input.layout !== undefined ? { layout: input.layout } : {}),
-        }
-
   const miq = new MiQ({
-    ...(theme !== undefined ? { theme } : {}),
-    ...(input.offline ? { autoFont: false } : {}),
+    theme: { extends: input.theme, layout: input.layout },
+    autoFont: !input.offline,
   })
 
   miq.setFromObject({

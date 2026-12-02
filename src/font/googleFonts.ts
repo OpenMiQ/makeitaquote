@@ -67,10 +67,7 @@ export async function resolveGoogleFont(
 async function fetchCss(url: string, options: ResolveOptions) {
   if (options.fetchCss) return options.fetchCss(url)
   try {
-    return await http.get(url, {
-      throwHttpErrors: false,
-      ...(options.signal ? { signal: options.signal } : {}),
-    })
+    return await http.get(url, { throwHttpErrors: false, signal: options.signal })
   } catch (cause) {
     throw new AssetFetchError(`Could not reach Google Fonts to resolve "${url}".`, {
       kind: 'font',
