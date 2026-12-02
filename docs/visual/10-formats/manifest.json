@@ -9,7 +9,7 @@
       "format": "png",
       "width": 1200,
       "height": 630,
-      "bytes": 184054,
+      "bytes": 184704,
       "ok": true,
       "error": null
     },
@@ -20,7 +20,7 @@
       "format": "jpeg",
       "width": null,
       "height": null,
-      "bytes": 29076,
+      "bytes": 29222,
       "ok": true,
       "error": null
     },
@@ -31,7 +31,7 @@
       "format": "webp",
       "width": null,
       "height": null,
-      "bytes": 33406,
+      "bytes": 33712,
       "ok": true,
       "error": null
     },
@@ -42,7 +42,7 @@
       "format": "avif",
       "width": null,
       "height": null,
-      "bytes": 16513,
+      "bytes": 17263,
       "ok": true,
       "error": null
     }
