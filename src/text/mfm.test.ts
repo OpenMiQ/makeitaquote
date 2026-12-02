@@ -73,6 +73,12 @@ describe('parseMfm', () => {
     expect(parseMfm('~~strike~~')).toEqual([{ value: 'strike', style: { strikethrough: true } }])
   })
 
+  it('styles a mention, hashtag, url or inline code inside bold like the text around it', () => {
+    expect(parseMfm('**hi @alice #tag https://example.com `x`**')).toEqual([
+      { value: 'hi @alice #tag https://example.com x', style: { bold: true } },
+    ])
+  })
+
   it('combines nested styles', () => {
     expect(parseMfm('**bold $[fn *and italic*]**')).toEqual([
       { value: 'bold ', style: { bold: true } },

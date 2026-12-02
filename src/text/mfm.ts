@@ -53,32 +53,36 @@ function joinStyledBlocks(nodes: readonly MfmNode[], style: TextStyle | undefine
   return out
 }
 
+function styledRun(value: string, style: TextStyle | undefined): StyledRun {
+  return style ? { value, style } : { value }
+}
+
 function toStyledNode(node: MfmNode, style: TextStyle | undefined): StyledRun[] {
   switch (node.type) {
     case 'text':
-      return [style ? { value: node.props.text, style } : { value: node.props.text }]
+      return [styledRun(node.props.text, style)]
 
     // Written back as the source spelled them: an emoji shortcode has to survive for the emoji layer to swap a picture in, and the rest are already the readable form.
     case 'emojiCode':
-      return [{ value: `:${node.props.name}:` }]
+      return [styledRun(`:${node.props.name}:`, style)]
     case 'unicodeEmoji':
-      return [{ value: node.props.emoji }]
+      return [styledRun(node.props.emoji, style)]
     case 'mention':
-      return [{ value: node.props.acct }]
+      return [styledRun(node.props.acct, style)]
     case 'hashtag':
-      return [{ value: `#${node.props.hashtag}` }]
+      return [styledRun(`#${node.props.hashtag}`, style)]
     case 'url':
-      return [{ value: node.props.url }]
+      return [styledRun(node.props.url, style)]
 
     // Verbatim content in a wrapper — the wrapper goes, the content stays exactly as it was written.
     case 'inlineCode':
     case 'blockCode':
-      return [{ value: node.props.code }]
+      return [styledRun(node.props.code, style)]
     case 'mathInline':
     case 'mathBlock':
-      return [{ value: node.props.formula }]
+      return [styledRun(node.props.formula, style)]
     case 'search':
-      return [{ value: node.props.query }]
+      return [styledRun(node.props.query, style)]
 
     // A link renders as its label, which is what a reader saw. The label is never empty: `[](url)` is not a link to MFM at all — it parses as a bare url with brackets around it, and arrives here as `url`.
     case 'link':
