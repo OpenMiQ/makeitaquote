@@ -125,6 +125,17 @@ describe('uninstallFonts', () => {
     expect(await readdir(dir)).toEqual([NOTO_400])
   })
 
+  it('leaves a family whose name only starts with the one named', async () => {
+    const notoSans = 'Noto-Sans-v39-400-abc.ttf'
+    await writeFile(join(dir, notoSans), 'a')
+    await writeFile(join(dir, NOTO_400), 'a')
+
+    const removed = await uninstallFonts(['Noto Sans'], dir)
+
+    expect(removed).toBe(1)
+    expect(await readdir(dir)).toEqual([NOTO_400])
+  })
+
   it('resolves a FONT_ALIASES short name to the same slug as the real name', async () => {
     await writeFile(join(dir, M_PLUS_400), 'a')
     await writeFile(join(dir, M_PLUS_700), 'a')

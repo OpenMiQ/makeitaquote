@@ -301,7 +301,7 @@ export interface AutoFontOptions {
   enabled?: boolean
   /** Where downloaded fonts are kept. See `resolveCacheDir()` for the default. */
   cacheDir?: string
-  /** Which families `ensureDefaults()` fetches. Defaults to Noto Sans JP. */
+  /** Which families `ensureDefaults()` fetches and the quote falls back to. Defaults to `DEFAULT_FONT_FAMILIES`. */
   families?: string[]
   /** Download timeout in ms, default 60000. */
   timeout?: number

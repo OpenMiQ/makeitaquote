@@ -50,6 +50,13 @@ describe('applyInput markdown handling', () => {
     expect(next.markdown).toBe('discord')
   })
 
+  it('does not apply the global default to text it was not given', () => {
+    const target = { ...emptyQuote(), text: '**bold**', markdown: 'discord' as const }
+
+    expect(applyInput(target, { username: 'someone' }, 'raw').markdown).toBe('discord')
+    expect(applyInput(target, { username: 'someone' }, false).text).toBe('**bold**')
+  })
+
   it('strips the new text immediately when markdown is false', () => {
     const next = applyInput(emptyQuote(), { text: '**bold**', markdown: false })
 

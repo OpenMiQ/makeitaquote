@@ -1,4 +1,5 @@
 import { readFile } from 'node:fs/promises'
+import { fileURLToPath } from 'node:url'
 import { createClient } from '@makeitaquote/utils/http'
 import type { AvatarSource } from '../core/types'
 import { parseColor, toCSS } from '../theme/color'
@@ -66,12 +67,13 @@ async function loadCached(key: string, options: LoadAvatarOptions): Promise<Imag
     try {
       const bytes = /^https?:\/\//i.test(key)
         ? await (options.fetcher ?? defaultFetcher)(key, options.signal)
-        : await readFile(key)
+        : await readFile(/^file:/i.test(key) ? fileURLToPath(key) : key)
       const image = await loadImage(bytes)
       cache.remember(key, image)
       return image
     } catch {
-      cache.rememberFailure(key)
+      // An abort says nothing about the asset itself; remembering it would hide the image from the next render as well.
+      if (!options.signal?.aborted) cache.rememberFailure(key)
       return null
     }
   })

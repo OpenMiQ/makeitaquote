@@ -3,7 +3,7 @@ import type { Segment } from '../core/types'
 import type { TextOverflow } from '../theme/types'
 import { graphemes } from '../util/grapheme'
 import type { BreakpointOptions } from './breakpoint'
-import { type EmojiMetrics, measureSegments, type TextMeasurer } from './measure'
+import { type EmojiMetrics, measureSegments, segmentWidth, type TextMeasurer } from './measure'
 import { type Line, wrapSegments } from './wrap'
 
 export interface FitOptions extends BreakpointOptions {
@@ -139,45 +139,41 @@ function truncate(lines: Line[], fontSize: number, options: FitOptions): Line[] 
   if (!last) return kept
 
   const measurer = options.measurerFor(fontSize)
-  const emojiSize = options.metricsFor(fontSize).fontSize
+  const metrics = options.metricsFor(fontSize)
   const ellipsis = '…'
-  const ellipsisWidth = measurer.measureText(ellipsis).width
+  // The ellipsis is drawn as part of the text it ends, so it takes that text's style.
+  const ellipsisWidth = (tail: Segment | undefined) =>
+    measurer.measureText(ellipsis, tail?.kind === 'text' ? tail.style : undefined).width
 
   // Track width incrementally to avoid re-measuring all segments each iteration.
   const trimmed = [...last]
-  const widths: number[] = []
-  let width = 0
-  for (const segment of trimmed) {
-    const w = segment.kind === 'text' ? measurer.measureText(segment.value).width : emojiSize
-    widths.push(w)
-    width += w
-  }
+  const widths = trimmed.map((segment) => segmentWidth(segment, measurer, metrics))
+  let width = widths.reduce((sum, w) => sum + w, 0)
 
   while (trimmed.length > 0) {
-    if (width + ellipsisWidth <= options.maxWidth) break
-
     const tail = trimmed[trimmed.length - 1]
+    if (width + ellipsisWidth(tail) <= options.maxWidth) break
+
     if (tail?.kind === 'text') {
       const clusters = graphemes(tail.value, options.locale === 'none' ? 'ja' : options.locale)
       if (clusters.length > 1) {
         clusters.pop()
-        const newValue = clusters.join('')
-        const newWidth = measurer.measureText(newValue).width
-        width += newWidth - widths[widths.length - 1]
+        const shortened = { ...tail, value: clusters.join('') }
+        const newWidth = segmentWidth(shortened, measurer, metrics)
+        width += newWidth - (widths[widths.length - 1] ?? 0)
         widths[widths.length - 1] = newWidth
-        trimmed[trimmed.length - 1] = { kind: 'text', value: newValue }
+        trimmed[trimmed.length - 1] = shortened
         continue
       }
     }
 
-    const removed = widths.pop()
-    if (removed !== undefined) width -= removed
+    width -= widths.pop() ?? 0
     trimmed.pop()
   }
 
   const tail = trimmed[trimmed.length - 1]
   if (tail?.kind === 'text') {
-    trimmed[trimmed.length - 1] = { kind: 'text', value: tail.value + ellipsis }
+    trimmed[trimmed.length - 1] = { ...tail, value: tail.value + ellipsis }
   } else {
     trimmed.push({ kind: 'text', value: ellipsis })
   }

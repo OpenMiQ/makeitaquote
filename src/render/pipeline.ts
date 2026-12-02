@@ -7,7 +7,7 @@ import {
   reportMissingFonts,
   useFont,
 } from '../font/autoload'
-import { GENERIC_FONT_FAMILIES, unquoteFontFamily } from '../font/catalogue'
+import { isGenericFontFamily, unquoteFontFamily } from '../font/catalogue'
 import { fonts, resolveFamily } from '../font/registry'
 import { DEFAULT_FONT_FAMILIES, FALLBACK_FAMILY } from '../font/sources'
 import { parseDiscordMarkdown } from '../text/discordMarkdown'
@@ -161,7 +161,7 @@ function candidateFamilies(request: string): string[] {
   return request
     .split(',')
     .map(unquoteFontFamily)
-    .filter((family) => family.length > 0 && !GENERIC_FONT_FAMILIES.has(family))
+    .filter((family) => family.length > 0 && !isGenericFontFamily(family))
 }
 
 /** A color that may inherit from another when left null. */
@@ -172,6 +172,12 @@ function inkFor(color: ColorInput | null, inherited: ColorInput, field: string) 
 /** Whether anything drawn in this color would be invisible. */
 function invisible(color: ColorInput, field: string): boolean {
   return isTransparent(parseColor(color, field))
+}
+
+/** The families `prepareFonts` fetched as fallbacks (`autoFont.families`) go first, then the defaults. */
+function fallbackFamilies(options: RenderOptions): readonly string[] {
+  const families = typeof options.autoFont === 'object' ? options.autoFont.families : undefined
+  return families ? [...families, ...DEFAULT_FONT_FAMILIES] : DEFAULT_FONT_FAMILIES
 }
 
 /** The plain text of a run of segments, for coverage probing. */
@@ -201,7 +207,7 @@ function drawQuote(
   const quoted = applyInlineQuotes(segments, theme)
 
   // A display font with no Japanese coverage would otherwise draw the quote as a row of boxes. Anything it cannot handle falls through to a family that can, while its own glyphs are still used for everything else.
-  const stack = coveringStack(theme.text.font, plainText(quoted), DEFAULT_FONT_FAMILIES)
+  const stack = coveringStack(theme.text.font, plainText(quoted), fallbackFamilies(options))
 
   const result = fitText(quoted, {
     maxWidth: area.width,

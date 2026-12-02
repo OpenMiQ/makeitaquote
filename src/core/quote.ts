@@ -80,7 +80,8 @@ export function applyInput(
 
   if (input.text !== undefined) next.text = normalizeString(input.text, 'text', MAX_TEXT_LENGTH)
 
-  const mode = input.markdown ?? globalMarkdown
+  // The global default only describes text arriving now; text set earlier keeps the mode it was set with.
+  const mode = input.markdown ?? (input.text === undefined ? undefined : globalMarkdown)
   if (mode !== undefined) {
     const resolved = resolveQuoteText(next.text, mode, () => stripMarkdown(next.text))
     next.text = resolved.text
