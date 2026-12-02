@@ -16,14 +16,10 @@ import {
   MAX_NAME_LENGTH,
   MAX_TEXT_LENGTH,
   normalizeWatermarkInput,
-  resolveMarkdownMode,
   resolveQuoteText,
 } from './quote'
 import { fromMessage } from './source'
 import { fromTweet } from './tweet'
-
-/** Above this a render is more likely a mistake than an intention. */
-const MAX_SCALE = 8
 
 import type {
   AvatarSource,
@@ -40,6 +36,9 @@ import type {
   TweetLike,
   TweetSourceOptions,
 } from './types'
+
+/** Above this a render is more likely a mistake than an intention. */
+const MAX_SCALE = 8
 
 /**
  * Builds a "Make it a Quote" image locally.
@@ -76,7 +75,7 @@ export class MiQ {
    */
   setText(text: string, options?: { markdown?: MarkdownMode }): this {
     const normalized = normalizeString(text, 'text', MAX_TEXT_LENGTH)
-    const mode = resolveMarkdownMode([options?.markdown, this.#options.markdown], 'raw')
+    const mode = options?.markdown ?? this.#options.markdown ?? 'raw'
     const resolved = resolveQuoteText(normalized, mode, () => stripMarkdown(normalized))
     this.#data.text = resolved.text
     this.#data.markdown = resolved.markdown

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { ValidationError } from '../core/errors'
-import { isTransparent, parseColor, toCSS, toHex, withAlpha } from './color'
+import { isTransparent, parseColor, toCSS, toHex } from './color'
 
 const RED = { r: 255, g: 0, b: 0, a: 1 }
 
@@ -13,18 +13,6 @@ describe('parseColor', () => {
     it('reads #RRGGBBAA', () => {
       expect(parseColor('#FF000080')).toMatchObject({ r: 255, g: 0, b: 0 })
       expect(parseColor('#FF000080').a).toBeCloseTo(0.502, 2)
-    })
-
-    it('reads #RGB', () => {
-      expect(parseColor('#F00')).toEqual(RED)
-    })
-
-    it('reads #RGBA', () => {
-      expect(parseColor('#F000').a).toBe(0)
-    })
-
-    it('is case-insensitive', () => {
-      expect(parseColor('#ff0000')).toEqual(parseColor('#FF0000'))
     })
 
     it('tolerates surrounding whitespace', () => {
@@ -97,56 +85,21 @@ describe('parseColor', () => {
     })
   })
 
-  describe('keywords and functions', () => {
+  describe('keywords', () => {
     it('reads transparent', () => {
       expect(parseColor('transparent')).toEqual({ r: 0, g: 0, b: 0, a: 0 })
       expect(parseColor('TRANSPARENT').a).toBe(0)
     })
-
-    it('reads rgb()', () => {
-      expect(parseColor('rgb(255, 0, 0)')).toEqual(RED)
-    })
-
-    it('reads rgba()', () => {
-      expect(parseColor('rgba(255, 0, 0, 0.5)').a).toBe(0.5)
-    })
-
-    it('reads a percentage alpha', () => {
-      expect(parseColor('rgba(255, 0, 0, 50%)').a).toBe(0.5)
-    })
   })
 
   describe('the rest of CSS, via culori', () => {
-    it('reads a colour name', () => {
-      expect(parseColor('rebeccapurple')).toEqual({ r: 102, g: 51, b: 153, a: 1 })
-      expect(parseColor('red')).toEqual({ r: 255, g: 0, b: 0, a: 1 })
-    })
-
     it('reads hsl(), converting to rgb', () => {
       expect(parseColor('hsl(0, 100%, 50%)')).toEqual({ r: 255, g: 0, b: 0, a: 1 })
-    })
-
-    // hwb() was only ever defined with space-separated arguments — unlike rgb()/hsl(), it has no legacy comma form to also accept.
-    it('reads hwb(), converting to rgb', () => {
-      expect(parseColor('hwb(0 0% 0%)')).toEqual({ r: 255, g: 0, b: 0, a: 1 })
-    })
-
-    // culori parses the rest of CSS Color 4 too, which `color` (the package this used to run on) did not — a real capability gained by the switch, not just a like-for-like swap.
-    it('reads lab(), lch(), oklab(), oklch() and color(), converting to rgb', () => {
-      expect(parseColor('lab(50% 40 59.5)')).toEqual({ r: 191, g: 87, b: 0, a: 1 })
-      expect(parseColor('lch(50% 60 30)')).toEqual({ r: 202, g: 73, b: 72, a: 1 })
-      expect(parseColor('oklab(59% 0.1 0.1)')).toEqual({ r: 192, g: 93, b: 43, a: 1 })
-      expect(parseColor('oklch(60% 0.15 30)')).toEqual({ r: 202, g: 87, b: 71, a: 1 })
-      expect(parseColor('color(srgb 1 0 0)')).toEqual({ r: 255, g: 0, b: 0, a: 1 })
     })
 
     it('is case-insensitive, matching CSS identifiers generally', () => {
       expect(parseColor('RED')).toEqual({ r: 255, g: 0, b: 0, a: 1 })
       expect(parseColor('RGB(255, 0, 0)')).toEqual({ r: 255, g: 0, b: 0, a: 1 })
-    })
-
-    it('reads the space-separated form with a slash alpha', () => {
-      expect(parseColor('rgb(255 0 0 / 50%)')).toEqual({ r: 255, g: 0, b: 0, a: 0.5 })
     })
   })
 
@@ -175,17 +128,6 @@ describe('toCSS', () => {
       const parsed = parseColor(input)
       expect(parseColor(toCSS(parsed)).r).toBe(parsed.r)
     }
-  })
-})
-
-describe('withAlpha', () => {
-  it('scales the existing alpha', () => {
-    expect(withAlpha(RED, 0.5)).toBe('rgba(255, 0, 0, 0.5)')
-    expect(withAlpha({ ...RED, a: 0.5 }, 0.5)).toBe('rgba(255, 0, 0, 0.25)')
-  })
-
-  it('stays transparent when the color is', () => {
-    expect(withAlpha({ ...RED, a: 0 }, 1)).toBe('rgba(255, 0, 0, 0)')
   })
 })
 

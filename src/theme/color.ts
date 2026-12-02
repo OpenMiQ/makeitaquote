@@ -22,8 +22,6 @@ export interface RGBA {
   a: number
 }
 
-export const TRANSPARENT: RGBA = { r: 0, g: 0, b: 0, a: 0 }
-
 function clampChannel(value: number): number {
   return Math.max(0, Math.min(255, Math.round(value)))
 }
@@ -125,11 +123,6 @@ export function toCSS(color: RGBA): string {
   return color.a >= 1
     ? `rgb(${color.r}, ${color.g}, ${color.b})`
     : `rgba(${color.r}, ${color.g}, ${color.b}, ${round(color.a)})`
-}
-
-/** The same color at a given alpha, for gradient stops. */
-export function withAlpha(color: RGBA, alpha: number): string {
-  return `rgba(${color.r}, ${color.g}, ${color.b}, ${round(clampAlpha(color.a * alpha))})`
 }
 
 export function isTransparent(color: RGBA): boolean {

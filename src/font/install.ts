@@ -28,8 +28,6 @@ export interface InstalledFont {
   version: string
 }
 
-export interface InstallFontsOptions extends EnsureOptions {}
-
 /**
  * Downloads families into the on-disk cache, for offline rendering.
  *
@@ -37,7 +35,7 @@ export interface InstallFontsOptions extends EnsureOptions {}
  */
 export async function installFonts(
   families: readonly string[],
-  options: InstallFontsOptions = {},
+  options: EnsureOptions = {},
 ): Promise<FontInstallResult[]> {
   const results: FontInstallResult[] = []
   for (const requested of families) {

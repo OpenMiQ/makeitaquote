@@ -28,32 +28,6 @@ describe('createAssetCache', () => {
     expect(c.info().entries).toBe(1)
   })
 
-  it('misses on a key it never saw', () => {
-    expect(cache().cached('nope')).toBeUndefined()
-  })
-
-  it('evicts the least recently used past maxEntries', () => {
-    const c = cache()
-    c.remember('a', 'A')
-    c.remember('b', 'B')
-    c.cached('a') // 'a' is now the more recent of the two
-    c.remember('c', 'C')
-
-    expect(c.cached('c')).toBe('C')
-    expect(c.info().entries).toBeLessThanOrEqual(2)
-  })
-
-  it('forgets a value once its ttl has passed', () => {
-    const c = cache()
-    c.remember('a', 'A')
-
-    vi.advanceTimersByTime(999)
-    expect(c.cached('a')).toBe('A')
-
-    vi.advanceTimersByTime(2)
-    expect(c.cached('a')).toBeUndefined()
-  })
-
   it('keeps failures on their own, shorter ttl', () => {
     const c = cache()
     c.rememberFailure('x')

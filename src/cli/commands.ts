@@ -91,7 +91,7 @@ interface Targets {
  *
  * `all`, `twemoji`/`emoji` and `fonts`/`font` are keywords; everything else is a family name, so `miq install fonts "Dela Gothic One"` installs one family and `miq install "Dela Gothic One"` does exactly the same. `all` means the same as no target: everything.
  */
-export function parseTargets(args: readonly string[]): Targets {
+function parseTargets(args: readonly string[]): Targets {
   const targets: Targets = { all: false, twemoji: false, families: [], defaultFonts: false }
   let sawFontsKeyword = false
 
@@ -519,17 +519,17 @@ export async function renderCommand(
 
     const bytes = await (deps.render ?? renderToBuffer)({
       text: options.text,
-      ...(avatar !== undefined ? { avatar } : {}),
-      ...(options.username !== undefined ? { username: options.username } : {}),
-      ...(options.displayName !== undefined ? { displayName: options.displayName } : {}),
-      ...(watermark !== undefined ? { watermark } : {}),
-      ...(options.color !== undefined ? { color: options.color } : {}),
-      ...(options.theme !== undefined ? { theme: options.theme as RenderInput['theme'] } : {}),
-      ...(options.layout !== undefined ? { layout: options.layout as RenderInput['layout'] } : {}),
-      ...(options.scale !== undefined ? { scale: options.scale } : {}),
-      ...(options.quality !== undefined ? { quality: options.quality } : {}),
+      avatar,
+      username: options.username,
+      displayName: options.displayName,
+      watermark,
+      color: options.color,
+      theme: options.theme as RenderInput['theme'],
+      layout: options.layout as RenderInput['layout'],
+      scale: options.scale,
+      quality: options.quality,
       format,
-      ...(options.offline ? { offline: true } : {}),
+      offline: options.offline,
     })
 
     await (deps.writeFile ?? writeFile)(outPath, bytes)

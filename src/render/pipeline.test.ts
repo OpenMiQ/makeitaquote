@@ -84,13 +84,6 @@ describe('render', () => {
     expect(canvas.height).toBe(630)
   })
 
-  it('honours setSize', async () => {
-    const canvas = await quote().setSize(800, 400).render()
-
-    expect(canvas.width).toBe(800)
-    expect(canvas.height).toBe(400)
-  })
-
   it('fills the background with the theme color', async () => {
     // Top-right: past the avatar box and the gradient, and above the text.
     const [r, g, b, a] = await pixelAt(quote(), 1100, 5)

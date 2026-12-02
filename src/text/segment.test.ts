@@ -1,11 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import {
-  discordEmojiURL,
-  misskeyEmojiURL,
-  plainTextOf,
-  segmentStyledText,
-  segmentText,
-} from './segment'
+import { segmentText } from '../__fixtures__/segments'
+import { misskeyEmojiURL, plainTextOf, segmentStyledText } from './segment'
 
 /** Real ids, from assets/discordemoji.json. */
 const CHU = '<:chu_:1485918581815377950>'
@@ -308,12 +303,6 @@ describe('Misskey custom emoji', () => {
   })
 })
 
-describe('discordEmojiURL', () => {
-  it('builds a PNG url by default', () => {
-    expect(discordEmojiURL('1', false)).toBe('https://cdn.discordapp.com/emojis/1.png?size=64')
-  })
-})
-
 describe('segmentStyledText', () => {
   it('tags every text segment cut from a run with that run style', () => {
     const segments = segmentStyledText([{ value: 'bold', style: { bold: true } }])
@@ -348,10 +337,6 @@ describe('segmentStyledText', () => {
       { kind: 'text', value: 'a', style: { bold: true } },
       { kind: 'text', value: 'b', style: { italic: true } },
     ])
-  })
-
-  it('treats a run with no style the same as segmentText does', () => {
-    expect(segmentStyledText([{ value: 'plain' }])).toEqual(segmentText('plain'))
   })
 })
 

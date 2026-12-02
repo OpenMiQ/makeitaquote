@@ -150,7 +150,3 @@ function applyKinsoku(text: string, priorities: BreakPriority[]): void {
     else if (NO_LINE_END.has(text[i - 1] as string)) priorities[i] = BreakPriority.none
   }
 }
-
-export function isCJK(char: string): boolean {
-  return CJK.test(char)
-}

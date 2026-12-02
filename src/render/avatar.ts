@@ -6,7 +6,8 @@ import type { AvatarTheme } from '../theme/types'
 import type { AssetCache } from '../util/assetCache'
 import { avatarCache } from './avatarCache'
 import { createCanvas, type Image, loadImage, type SKRSContext2D } from './canvasFactory'
-import { fontString } from './layout'
+import { fontString } from './fontString'
+import type { Rect } from './layout'
 
 const http = createClient({ timeout: 15_000, retry: 2 })
 
@@ -76,18 +77,6 @@ async function loadCached(key: string, options: LoadAvatarOptions): Promise<Imag
   })
 }
 
-export interface AvatarBox {
-  x: number
-  y: number
-  width: number
-  height: number
-}
-
-/** The avatar rectangle from a computed layout. */
-export function avatarBox(layout: { avatar: AvatarBox }): AvatarBox {
-  return layout.avatar
-}
-
 /**
  * The source rectangle that fills `box` without distorting the image.
  *
@@ -96,7 +85,7 @@ export function avatarBox(layout: { avatar: AvatarBox }): AvatarBox {
 export function coverRect(
   imageWidth: number,
   imageHeight: number,
-  box: AvatarBox,
+  box: Rect,
 ): { sx: number; sy: number; sw: number; sh: number } {
   const scale = Math.max(box.width / imageWidth, box.height / imageHeight)
   const sw = box.width / scale
@@ -114,7 +103,7 @@ export function coverRect(
  *
  * `object-fit: contain`: nothing is cropped, and the image is centred in whatever space is left over.
  */
-export function containRect(imageWidth: number, imageHeight: number, box: AvatarBox): AvatarBox {
+export function containRect(imageWidth: number, imageHeight: number, box: Rect): Rect {
   const scale = Math.min(box.width / imageWidth, box.height / imageHeight)
   const width = imageWidth * scale
   const height = imageHeight * scale
@@ -163,7 +152,7 @@ interface Circle {
 }
 
 /** The largest circle that fits inside `box`, centred — matches `clipToCircle()`. */
-function circleFor(box: AvatarBox): Circle {
+function circleFor(box: Rect): Circle {
   return {
     cx: box.x + box.width / 2,
     cy: box.y + box.height / 2,
@@ -178,7 +167,7 @@ function circleFor(box: AvatarBox): Circle {
  *
  * `getImageData`/`putImageData` ignore the canvas's own clip path, so a `circle` clip must be re-applied by hand here — otherwise a circle-shaped avatar desaturates the card background sitting in the box's corners too.
  */
-function desaturateRegion(ctx: SKRSContext2D, box: AvatarBox, circle?: Circle): void {
+function desaturateRegion(ctx: SKRSContext2D, box: Rect, circle?: Circle): void {
   const x = Math.floor(box.x)
   const y = Math.floor(box.y)
   const width = Math.ceil(box.x + box.width) - x
@@ -205,7 +194,7 @@ function desaturateRegion(ctx: SKRSContext2D, box: AvatarBox, circle?: Circle): 
 
 export interface DrawAvatarOptions {
   theme: AvatarTheme
-  box: AvatarBox
+  box: Rect
   /** Drawn into the fallback tile when there is no image. */
   initial?: string
   fallbackFont?: string
@@ -216,7 +205,7 @@ export interface DrawAvatarOptions {
  *
  * A wide or tall box leaves background showing at the sides or top and bottom — same as a round profile picture would on any other card shape.
  */
-function clipToCircle(ctx: SKRSContext2D, box: AvatarBox): void {
+function clipToCircle(ctx: SKRSContext2D, box: Rect): void {
   const { cx, cy, radius } = circleFor(box)
   ctx.beginPath()
   ctx.arc(cx, cy, radius, 0, Math.PI * 2)

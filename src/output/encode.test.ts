@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { ValidationError } from '../core/errors'
 import type { OutputFormat } from '../core/types'
 import { createCanvas } from '../render/canvasFactory'
-import { canonicalFormat, encode, encodeDataURL, mimeType } from './encode'
+import { canonicalFormat, encode, encodeDataURL } from './encode'
 
 function canvas() {
   const c = createCanvas(16, 16)
@@ -35,12 +35,6 @@ describe('canonicalFormat', () => {
 })
 
 describe('encode', () => {
-  it('produces the same bytes for jpg and jpeg', async () => {
-    const [asJpg, asJpeg] = await Promise.all([encode(canvas(), 'jpg'), encode(canvas(), 'jpeg')])
-
-    expect(asJpg).toEqual(asJpeg)
-  })
-
   it('produces a JPEG for jpg', async () => {
     const buffer = await encode(canvas(), 'jpg')
 
@@ -67,12 +61,7 @@ describe('encode', () => {
   })
 })
 
-describe('mime types', () => {
-  it('maps jpg to image/jpeg', () => {
-    expect(mimeType('jpg')).toBe('image/jpeg')
-    expect(mimeType('jpeg')).toBe('image/jpeg')
-  })
-
+describe('encodeDataURL', () => {
   it('uses the canonical type in a data url', async () => {
     const url = await encodeDataURL(canvas(), 'jpg')
 

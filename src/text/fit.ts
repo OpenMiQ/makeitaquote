@@ -4,7 +4,7 @@ import type { TextOverflow } from '../theme/types'
 import { graphemes } from '../util/grapheme'
 import type { BreakpointOptions } from './breakpoint'
 import { type EmojiMetrics, measureSegments, type TextMeasurer } from './measure'
-import { type Line, lineToString, wrapSegments } from './wrap'
+import { type Line, wrapSegments } from './wrap'
 
 export interface FitOptions extends BreakpointOptions {
   maxWidth: number
@@ -96,8 +96,8 @@ function wrapAt(
     maxWidth: options.maxWidth,
     measurer,
     metrics,
-    ...(options.phraseBreak === undefined ? {} : { phraseBreak: options.phraseBreak }),
-    ...(options.locale === undefined ? {} : { locale: options.locale }),
+    phraseBreak: options.phraseBreak,
+    locale: options.locale,
   })
 }
 
@@ -184,9 +184,4 @@ function truncate(lines: Line[], fontSize: number, options: FitOptions): Line[] 
 
   kept[kept.length - 1] = trimmed
   return kept
-}
-
-/** The wrapped text as plain strings, one per line. */
-export function linesToStrings(lines: readonly Line[]): string[] {
-  return lines.map(lineToString)
 }

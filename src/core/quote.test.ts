@@ -4,25 +4,9 @@ import {
   applyInput,
   emptyQuote,
   normalizeWatermarkInput,
-  resolveMarkdownMode,
   resolveQuoteText,
   translateLegacyStrip,
 } from './quote'
-
-describe('resolveMarkdownMode', () => {
-  it('picks the first defined candidate', () => {
-    expect(resolveMarkdownMode(['discord', undefined], 'raw')).toBe('discord')
-    expect(resolveMarkdownMode([undefined, 'misskey'], 'raw')).toBe('misskey')
-  })
-
-  it('treats false as defined, not as a reason to keep looking', () => {
-    expect(resolveMarkdownMode([false, 'discord'], 'raw')).toBe(false)
-  })
-
-  it('falls back when every candidate is undefined', () => {
-    expect(resolveMarkdownMode([undefined, undefined], 'raw')).toBe('raw')
-  })
-})
 
 describe('translateLegacyStrip', () => {
   it('leaves undefined as undefined, deferring to the next fallback', () => {

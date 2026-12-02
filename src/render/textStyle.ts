@@ -1,6 +1,6 @@
 import type { FontWeight } from '../theme/types'
 import type { SKRSContext2D } from './canvasFactory'
-import { fontString } from './layout'
+import { fontString } from './fontString'
 
 /** Mixed script, so the probe catches fonts that only vary in one of them. */
 const PROBE = 'AWMil あ漢'
@@ -28,7 +28,7 @@ export function resolvedWeight(base: FontWeight, bold: boolean | undefined): Fon
  */
 const syntheticFamilies = new Map<string, boolean>()
 
-function detect(ctx: SKRSContext2D, family: string): boolean {
+function hasSyntheticBold(ctx: SKRSContext2D, family: string): boolean {
   const cached = syntheticFamilies.get(family)
   if (cached !== undefined) return cached
 
@@ -57,7 +57,7 @@ export function syntheticBoldWidth(
   fontSize: number,
 ): number {
   if (!isBold(weight)) return 0
-  if (!detect(ctx, family)) return 0
+  if (!hasSyntheticBold(ctx, family)) return 0
 
   const heaviness = typeof weight === 'number' ? Math.min(1, (weight - 500) / 400) : 0.75
   return fontSize * 0.045 * heaviness
@@ -91,11 +91,6 @@ export function fillText(
     ctx.lineJoin = previousJoin
   }
   ctx.fillText(text, x, y)
-}
-
-/** Extra advance width a synthetic bold stroke adds to a run of text. */
-export function boldAdvance(strokeWidth: number): number {
-  return strokeWidth > 0 ? strokeWidth : 0
 }
 
 /** Test seam: forces bold detection to run again. */

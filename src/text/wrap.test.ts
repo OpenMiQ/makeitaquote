@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { fakeMeasurer, fakeMetrics } from '../__fixtures__/measurer'
+import { segmentText } from '../__fixtures__/segments'
 import type { Segment } from '../core/types'
 import { type EmojiMetrics, segmentWidth } from './measure'
-import { resolveEmojiSegments, segmentText } from './segment'
+import { resolveEmojiSegments } from './segment'
 import { type Line, lineToString, wrapSegments } from './wrap'
 
 /** Wraps a string and returns the lines as plain text. */

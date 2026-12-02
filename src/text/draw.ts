@@ -1,8 +1,8 @@
 import type { TextStyle } from '../core/types'
 import type { EmojiImages } from '../emoji/loader'
 import type { Image, SKRSContext2D } from '../render/canvasFactory'
-import { fontString } from '../render/layout'
-import { boldAdvance, fillText, resolvedWeight, syntheticBoldWidth } from '../render/textStyle'
+import { fontString } from '../render/fontString'
+import { fillText, resolvedWeight, syntheticBoldWidth } from '../render/textStyle'
 import type { FontWeight } from '../theme/types'
 import { emojiWidth, type MissingEmojiBehaviour } from './measure'
 import type { Line } from './wrap'
@@ -23,7 +23,7 @@ export interface DrawLineOptions {
 /**
  * Sets `ctx.font` for a run in the given style and returns the synthetic-bold stroke width to draw it with, via `syntheticBoldWidth()` (`0` when none is needed).
  *
- * Shared by `drawnLineWidth()` and `drawLine()`, and used with `style: undefined` for the plain fallback text of a missing emoji, so a line is never measured with one font and drawn with another.
+ * Shared by `measureLine()` and `drawLine()`, and used with `style: undefined` for the plain fallback text of a missing emoji, so a line is never measured with one font and drawn with another.
  */
 function applyFont(
   ctx: SKRSContext2D,
@@ -36,7 +36,7 @@ function applyFont(
 }
 
 /**
- * Each segment's drawn width. Call once per line and pass the result to both `drawnLineWidth()` (for alignment, before drawing) and `drawLine()` (to avoid re-measuring every segment a second time) — `drawLine` still accepts no `widths` and measures its own if the caller only needs to draw.
+ * Each segment's drawn width. Call once per line, sum it for alignment, and pass it on to `drawLine()` so no segment is measured twice — `drawLine` still accepts no `widths` and measures its own if the caller only needs to draw.
  *
  * Deliberately resolves font/stroke the same way `drawLine()` does for each segment, so a line can never be laid out at one width and drawn at another. A missing emoji drawn as its raw fallback text (`onMissing: 'text'`) is measured as that actual text, not a generic emoji-square width; `onMissing: 'ignore'` draws and advances nothing.
  */
@@ -44,20 +44,15 @@ export function measureLine(ctx: SKRSContext2D, line: Line, options: DrawLineOpt
   return line.map((segment) => {
     if (segment.kind === 'text') {
       const stroke = applyFont(ctx, segment.style, options)
-      return ctx.measureText(segment.value).width + boldAdvance(stroke)
+      return ctx.measureText(segment.value).width + stroke
     }
     if (options.images.get(segment.url)) return emojiWidth(options)
     if (options.onMissing === 'text') {
       const stroke = applyFont(ctx, undefined, options)
-      return ctx.measureText(segment.raw).width + boldAdvance(stroke)
+      return ctx.measureText(segment.raw).width + stroke
     }
     return 0
   })
-}
-
-/** Width of a line as it will actually be drawn. */
-export function drawnLineWidth(ctx: SKRSContext2D, line: Line, options: DrawLineOptions): number {
-  return measureLine(ctx, line, options).reduce((total, width) => total + width, 0)
 }
 
 /**
@@ -82,8 +77,8 @@ export function drawLine(
     if (segment.kind === 'text') {
       const stroke = applyFont(ctx, segment.style, options)
       fillText(ctx, segment.value, cursor, y, stroke)
-      // The plain (unstroked) width, for the decoration bands below — widths[i] already includes boldAdvance(stroke) on top of it.
-      const width = (widths[i] as number) - boldAdvance(stroke)
+      // The plain (unstroked) width, for the decoration bands below — widths[i] already includes the stroke on top of it.
+      const width = (widths[i] as number) - stroke
       if (segment.style?.underline) drawDecoration(ctx, cursor, y, width, fontSize, 'underline')
       if (segment.style?.strikethrough) {
         drawDecoration(ctx, cursor, y, width, fontSize, 'strikethrough')

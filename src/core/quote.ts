@@ -5,7 +5,7 @@ import type { AvatarSource, MarkdownMode, QuoteData, QuoteInput, RenderMarkdownM
 
 export const MAX_TEXT_LENGTH = 4000
 export const MAX_NAME_LENGTH = 128
-export const MAX_WATERMARK_LENGTH = 64
+const MAX_WATERMARK_LENGTH = 64
 
 export function emptyQuote(): QuoteData {
   return {
@@ -17,19 +17,6 @@ export function emptyQuote(): QuoteData {
     watermarkImage: null,
     markdown: 'raw',
   }
-}
-
-/**
- * Picks the effective `MarkdownMode` from most to least specific, stopping at the first one actually set: an explicit per-call option, then whatever else is offered (a legacy boolean translated to its equivalent mode, a global `MiQOptions.markdown` default, …), finally falling back to the value that preserves each source's historical behaviour.
- */
-export function resolveMarkdownMode(
-  candidates: ReadonlyArray<MarkdownMode | undefined>,
-  fallback: MarkdownMode,
-): MarkdownMode {
-  for (const candidate of candidates) {
-    if (candidate !== undefined) return candidate
-  }
-  return fallback
 }
 
 /**

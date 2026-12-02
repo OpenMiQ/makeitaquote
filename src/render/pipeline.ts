@@ -1,7 +1,12 @@
 import { assertRenderable, effectiveDisplayName } from '../core/quote'
 import type { MiQOptions, QuoteData, Segment, StyledRun } from '../core/types'
 import { type EmojiImages, prefetchEmoji } from '../emoji/loader'
-import { ensureDefaultFonts, reportMissingFonts, useFont } from '../font/autoload'
+import {
+  type EnsureOptions,
+  ensureDefaultFonts,
+  reportMissingFonts,
+  useFont,
+} from '../font/autoload'
 import { GENERIC_FONT_FAMILIES, unquoteFontFamily } from '../font/catalogue'
 import { fonts, resolveFamily } from '../font/registry'
 import { DEFAULT_FONT_FAMILIES, FALLBACK_FAMILY } from '../font/sources'
@@ -13,15 +18,16 @@ import { memoizeMeasurer } from '../text/measure'
 import { parseMfm } from '../text/mfm'
 import { resolveEmojiSegments, segmentStyledText } from '../text/segment'
 import { parseTwitterText } from '../text/twitterText'
-import { isTransparent, parseColor, toCSS } from '../theme/color'
+import { type ColorInput, isTransparent, parseColor, toCSS } from '../theme/color'
 import { toPixels } from '../theme/resolve'
 import type { FontWeight, LabelTheme, Theme } from '../theme/types'
-import { avatarBox, loadAvatar } from './avatar'
+import { loadAvatar } from './avatar'
 import { drawAvatarWithFade, drawBackground, loadBackgroundImage } from './background'
 import { type Canvas, createCanvas, type Image, type SKRSContext2D } from './canvasFactory'
+import { fontString } from './fontString'
 import { coveringStack, needsGlyphFallback } from './glyphs'
-import { computeLayout, fontString, type Layout, sizeToAvatar, watermarkCorner } from './layout'
-import { boldAdvance, fillText, resolvedWeight, syntheticBoldWidth } from './textStyle'
+import { computeLayout, type Layout, sizeToAvatar, watermarkCorner } from './layout'
+import { fillText, resolvedWeight, syntheticBoldWidth } from './textStyle'
 
 /**
  * Turns `data.text` into styled runs per `data.markdown`.
@@ -55,20 +61,18 @@ export interface RenderOptions extends MiQOptions {
 export async function renderQuote(data: QuoteData, options: RenderOptions): Promise<Canvas> {
   assertRenderable(data)
 
-  const { theme: requested } = options
+  const { theme: requested, signal } = options
   const segments = segmentStyledText(styledRunsFor(data), {
     emojiSize: requested.emoji.size,
-    ...(options.misskey ? { misskey: options.misskey } : {}),
+    misskey: options.misskey,
   })
 
   const [images, backgroundImage, , avatar, watermarkImage] = await Promise.all([
-    prefetchEmoji(segments, {
-      ...(options.signal ? { signal: options.signal } : {}),
-    }),
-    loadBackgroundImage(requested, options.signal ? { signal: options.signal } : {}),
+    prefetchEmoji(segments, { signal }),
+    loadBackgroundImage(requested, { signal }),
     prepareFonts(requested, data.text, options),
-    loadAvatar(data.avatar, options.signal ? { signal: options.signal } : {}),
-    loadAvatar(data.watermarkImage, options.signal ? { signal: options.signal } : {}),
+    loadAvatar(data.avatar, { signal }),
+    loadAvatar(data.watermarkImage, { signal }),
   ])
 
   // Emoji that could not be fetched become plain text now, so layout and drawing agree on their width from here on.
@@ -87,13 +91,12 @@ export async function renderQuote(data: QuoteData, options: RenderOptions): Prom
 
   drawBackground(ctx, theme, backgroundImage)
 
-  const box = avatarBox(layout)
   drawAvatarWithFade(
     ctx,
     avatar,
     {
       theme: theme.avatar,
-      box,
+      box: layout.avatar,
       initial: effectiveDisplayName(data),
       fallbackFont: familyFor(theme.text.font),
     },
@@ -124,7 +127,7 @@ async function prepareFonts(theme: Theme, text: string, options: RenderOptions):
   if (autoFont !== false) {
     const autoOptions = {
       ...(typeof autoFont === 'object' ? autoFont : {}),
-      ...(options.signal ? { signal: options.signal } : {}),
+      signal: options.signal,
     }
 
     await Promise.all([...new Set(requests)].map((request) => ensureStack(request, autoOptions)))
@@ -146,7 +149,7 @@ async function prepareFonts(theme: Theme, text: string, options: RenderOptions):
  *
  * Walks the stack in order and stops at the first one that works, so a theme asking for `'Dela Gothic One, Noto Sans JP, sans-serif'` actually gets Dela Gothic One — checking only whether *something* in the stack resolves would silently settle for the fallback that happens to be installed already.
  */
-async function ensureStack(request: string, options: object): Promise<void> {
+async function ensureStack(request: string, options: EnsureOptions): Promise<void> {
   for (const family of candidateFamilies(request)) {
     if (fonts.has(family)) return
     if (await useFont(family, options)) return
@@ -162,13 +165,13 @@ function candidateFamilies(request: string): string[] {
 }
 
 /** A color that may inherit from another when left null. */
-function inkFor(color: unknown, inherited: unknown, field: string) {
-  return parseColor((color ?? inherited) as never, field)
+function inkFor(color: ColorInput | null, inherited: ColorInput, field: string) {
+  return parseColor(color ?? inherited, field)
 }
 
 /** Whether anything drawn in this color would be invisible. */
-function invisible(color: unknown, field: string): boolean {
-  return isTransparent(parseColor(color as never, field))
+function invisible(color: ColorInput, field: string): boolean {
+  return isTransparent(parseColor(color, field))
 }
 
 /** The plain text of a run of segments, for coverage probing. */
@@ -216,7 +219,7 @@ function drawQuote(
           const weight = resolvedWeight(theme.text.weight, style?.bold)
           ctx.font = fontString(weight, fontSize, stack, style?.italic ?? false)
           const stroke = syntheticBoldWidth(ctx, weight, stack, fontSize)
-          return { width: ctx.measureText(text).width + boldAdvance(stroke) }
+          return { width: ctx.measureText(text).width + stroke }
         },
       }),
     metricsFor: (fontSize) => ({
