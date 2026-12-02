@@ -11,19 +11,19 @@ npm run visual -- --only theme,emoji  # only matching groups
 
 ## Layout
 
-| File | What it does |
-| --- | --- |
-| `index.js` | Entry point — wires the pipeline together |
-| `cli.js` | Parses `--offline`/`--out`/`--only` |
-| `paths.js` | `root`, `assetsDir`, `outDir`, the parsed `cli` — computed once |
-| `library.js` | Loads `dist/index.mjs` and the package version |
-| `assets.js` | Loads `assets/*` and builds the `avatars` fixture |
-| `fixtures.js` | Sample `text`, `who`, and the `base()`/`misskeyBase()` builders |
-| `render.js` | Renders every selected case, checks the output, collects results |
-| `manifest.js` | Writes `docs/visual/<group>/manifest.json` and the index |
-| `report.js` | Console summary; exits non-zero on failure |
-| `signatures.js` | Format sniffing (PNG/JPEG/WebP/AVIF) used by `render.js` |
-| `cases/*.js` | One file per gallery group |
+| File            | What it does                                                     |
+| --------------- | ---------------------------------------------------------------- |
+| `index.js`      | Entry point — wires the pipeline together                        |
+| `cli.js`        | Parses `--offline`/`--out`/`--only`                              |
+| `paths.js`      | `root`, `assetsDir`, `outDir`, the parsed `cli` — computed once  |
+| `library.js`    | Loads `dist/index.mjs` and the package version                   |
+| `assets.js`     | Loads `assets/*` and builds the `avatars` fixture                |
+| `fixtures.js`   | Sample `text`, `who`, and the `base()`/`misskeyBase()` builders  |
+| `render.js`     | Renders every selected case, checks the output, collects results |
+| `manifest.js`   | Writes `docs/visual/<group>/manifest.json` and the index         |
+| `report.js`     | Console summary; exits non-zero on failure                       |
+| `signatures.js` | Format sniffing (PNG/JPEG/WebP/AVIF) used by `render.js`         |
+| `cases/*.js`    | One file per gallery group                                       |
 
 ## Adding a case
 
@@ -55,7 +55,7 @@ Find the group file under `cases/` and add an entry to its `cases` array:
    ]
    ```
 
-2. Add it to `cases/index.js` — import it and insert it into the `caseModules` array wherever it reads best in the narrative (that array's order *is* the display order).
+2. Add it to `cases/index.js` — import it and insert it into the `caseModules` array wherever it reads best in the narrative (that array's order _is_ the display order).
 
 ## Fixtures
 
