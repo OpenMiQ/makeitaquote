@@ -7,7 +7,7 @@ import {
   reportMissingFonts,
   useFont,
 } from '../font/autoload'
-import { GENERIC_FONT_FAMILIES, unquoteFontFamily } from '../font/catalogue'
+import { isGenericFontFamily, unquoteFontFamily } from '../font/catalogue'
 import { fonts, resolveFamily } from '../font/registry'
 import { DEFAULT_FONT_FAMILIES, FALLBACK_FAMILY } from '../font/sources'
 import { parseDiscordMarkdown } from '../text/discordMarkdown'
@@ -161,7 +161,7 @@ function candidateFamilies(request: string): string[] {
   return request
     .split(',')
     .map(unquoteFontFamily)
-    .filter((family) => family.length > 0 && !GENERIC_FONT_FAMILIES.has(family))
+    .filter((family) => family.length > 0 && !isGenericFontFamily(family))
 }
 
 /** A color that may inherit from another when left null. */

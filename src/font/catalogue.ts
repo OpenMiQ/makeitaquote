@@ -46,16 +46,30 @@ export const FONT_CATALOGUE_FALLBACK_ONLY: readonly CataloguedFont[] = FONTS.fil
   (entry) => entry.alias === null,
 ).map((entry) => entry.family)
 
-/**
- * CSS generic family keywords, resolved by the system rather than by name. Shared with `resolveFamily()` (registry.ts) and `candidateFamilies()` (render/pipeline.ts), and skipped by `resolveFontStack()` below so an alias never shadows one — `FONT_ALIASES.serif` is `Zen Old Mincho`, and `serif` is also this generic keyword.
- */
-export const GENERIC_FONT_FAMILIES = new Set([
-  'sans-serif',
+const GENERIC_FONT_FAMILIES = new Set([
   'serif',
+  'sans-serif',
   'monospace',
   'cursive',
   'fantasy',
+  'system-ui',
+  'emoji',
+  'math',
+  'fangsong',
+  'ui-serif',
+  'ui-sans-serif',
+  'ui-monospace',
+  'ui-rounded',
 ])
+
+/**
+ * Whether `family` is a CSS generic family keyword, resolved by the system rather than by name. Case-insensitive, as CSS keywords are.
+ *
+ * `resolveFontStack()` below skips these so an alias never shadows one: `FONT_ALIASES.serif` is `Zen Old Mincho`, and `serif` is also this generic keyword.
+ */
+export function isGenericFontFamily(family: string): boolean {
+  return GENERIC_FONT_FAMILIES.has(family.toLowerCase())
+}
 
 const CATALOGUE_SET = new Set<string>(FONT_CATALOGUE)
 
@@ -99,14 +113,14 @@ export function unquoteFontFamily(part: string): string {
 }
 
 /**
- * Resolves every alias in a CSS-style, comma-separated font stack, so `'pop, sans-serif'` and `'Hachi Maru Pop, sans-serif'` end up identical. A generic keyword (`GENERIC_FONT_FAMILIES`) is left untouched even when it's also an alias key; anything else unrecognized passes through as typed, just trimmed and unquoted.
+ * Resolves every alias in a CSS-style, comma-separated font stack, so `'pop, sans-serif'` and `'Hachi Maru Pop, sans-serif'` end up identical. A generic keyword (`isGenericFontFamily()`) is left untouched even when it's also an alias key; anything else unrecognized passes through as typed, just trimmed and unquoted.
  */
 export function resolveFontStack(stack: string): string {
   return stack
     .split(',')
     .map((part) => {
       const family = unquoteFontFamily(part)
-      if (family.length === 0 || GENERIC_FONT_FAMILIES.has(family)) return family
+      if (family.length === 0 || isGenericFontFamily(family)) return family
       return normalizeFontFamily(family)
     })
     .join(', ')

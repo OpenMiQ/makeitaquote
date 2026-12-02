@@ -1,21 +1,5 @@
+import { isGenericFontFamily } from '../font/catalogue'
 import type { FontWeight } from '../theme/types'
-
-/** CSS generic family keywords, which name no real font and so must stay unquoted. */
-const GENERIC_FAMILIES = new Set([
-  'serif',
-  'sans-serif',
-  'monospace',
-  'cursive',
-  'fantasy',
-  'system-ui',
-  'emoji',
-  'math',
-  'fangsong',
-  'ui-serif',
-  'ui-sans-serif',
-  'ui-monospace',
-  'ui-rounded',
-])
 
 /**
  * Quotes every family in a comma-separated list, leaving generic keywords and already-quoted names alone.
@@ -27,7 +11,7 @@ export function cssFontFamily(families: string): string {
     .map((family) => family.trim())
     .filter((family) => family !== '')
     .map((family) =>
-      /^["']/.test(family) || GENERIC_FAMILIES.has(family.toLowerCase())
+      /^["']/.test(family) || isGenericFontFamily(family)
         ? family
         : `"${family.replace(/["\\]/g, '\\$&')}"`,
     )
