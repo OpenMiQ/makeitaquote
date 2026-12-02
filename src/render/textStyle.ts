@@ -1,6 +1,6 @@
 import type { FontWeight } from '../theme/types'
 import type { SKRSContext2D } from './canvasFactory'
-import { fontString } from './layout'
+import { fontString } from './fontString'
 
 /** Mixed script, so the probe catches fonts that only vary in one of them. */
 const PROBE = 'AWMil あ漢'
@@ -91,11 +91,6 @@ export function fillText(
     ctx.lineJoin = previousJoin
   }
   ctx.fillText(text, x, y)
-}
-
-/** Extra advance width a synthetic bold stroke adds to a run of text. */
-export function boldAdvance(strokeWidth: number): number {
-  return strokeWidth > 0 ? strokeWidth : 0
 }
 
 /** Test seam: forces bold detection to run again. */

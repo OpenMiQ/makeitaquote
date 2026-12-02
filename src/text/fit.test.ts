@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { fakeMeasurer, fakeMetrics } from '../__fixtures__/measurer'
+import { segmentText } from '../__fixtures__/segments'
 import { RenderError } from '../core/errors'
 import type { TextOverflow } from '../theme/types'
-import { fitText, linesToStrings } from './fit'
-import { segmentText } from './segment'
+import { fitText } from './fit'
+import { lineToString } from './wrap'
 
 /**
  * Character width scales with the font size, the way a real font does: at 20px an ASCII character is 10 wide, at 10px it is 5.
@@ -28,7 +29,7 @@ describe('fitText', () => {
 
     expect(result.fontSize).toBe(20)
     expect(result.truncated).toBe(false)
-    expect(linesToStrings(result.lines)).toEqual(['ab'])
+    expect(result.lines.map(lineToString)).toEqual(['ab'])
   })
 
   it('shrinks until the text fits the box', () => {
@@ -55,7 +56,7 @@ describe('fitText', () => {
 
     expect(result.truncated).toBe(true)
     expect(result.lines.length * result.fontSize).toBeLessThanOrEqual(100)
-    expect(linesToStrings(result.lines).at(-1)).toContain('…')
+    expect(result.lines.map(lineToString).at(-1)).toContain('…')
   })
 
   it('keeps every line when overflow is shrink, even though it spills', () => {
@@ -118,7 +119,7 @@ describe('fitText', () => {
     )
 
     expect(result.lines.length * result.fontSize).toBeLessThanOrEqual(60)
-    for (const line of linesToStrings(result.lines)) {
+    for (const line of result.lines.map(lineToString)) {
       expect(line.startsWith('。')).toBe(false)
     }
   })

@@ -83,25 +83,6 @@ function hostOf(value: string): string | null {
 }
 
 /**
- * Splits text into runs of characters and emoji to be drawn as images.
- *
- * Standard emoji come from `@twemoji/parser`, which reports absolute indices into the original string, so the runs between them are plain slices. Each of those runs is then scanned for the custom emoji syntaxes.
- */
-export function segmentText(text: string, options: SegmentOptions = {}): Segment[] {
-  return segmentRuns([{ value: text }], options)
-}
-
-/**
- * Same as `segmentText()`, but for text that already carries style — the output of a dialect parser (`parseMarkdown()`, `parseDiscordMarkdown()`, `parseMfm()`, `parseTwitterText()`). Every text segment cut from a run inherits that run's style.
- */
-export function segmentStyledText(
-  runs: readonly StyledRun[],
-  options: SegmentOptions = {},
-): Segment[] {
-  return segmentRuns(runs, options)
-}
-
-/**
  * Flattens styled runs back to plain text, discarding style.
  *
  * The shared basis for every `stripX()`: stripping is rendering's styled parse with the style thrown away, not a separate implementation.
@@ -125,7 +106,15 @@ export function pushStyledRun(out: StyledRun[], value: string, style: TextStyle 
   out.push(style ? { value, style } : { value })
 }
 
-function segmentRuns(runs: readonly StyledRun[], options: SegmentOptions): Segment[] {
+/**
+ * Splits styled runs (a dialect parser's output) into text and emoji to be drawn as images. Every text segment cut from a run inherits that run's style.
+ *
+ * Standard emoji come from `@twemoji/parser`, which reports absolute indices into the original string, so the runs between them are plain slices. Each of those runs is then scanned for the custom emoji syntaxes.
+ */
+export function segmentStyledText(
+  runs: readonly StyledRun[],
+  options: SegmentOptions = {},
+): Segment[] {
   const out: Segment[] = []
   const misskey = resolveMisskey(options)
 
@@ -264,11 +253,6 @@ export function discordEmojiURL(id: string, animated: boolean, size = 64): strin
  */
 export function misskeyEmojiURL(host: string, name: string): string {
   return `https://${host}/emoji/${encodeURIComponent(name)}.webp`
-}
-
-/** The text a segment came from, for fallback rendering when an image fails. */
-export function segmentSource(segment: Segment): string {
-  return segment.kind === 'text' ? segment.value : segment.raw
 }
 
 /**

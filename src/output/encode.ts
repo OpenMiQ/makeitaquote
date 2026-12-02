@@ -78,8 +78,3 @@ export async function encodeDataURL(
   const buffer = await encode(canvas, format, options)
   return `data:${MIME[canonicalFormat(format)]};base64,${buffer.toString('base64')}`
 }
-
-/** The MIME type a format encodes to. */
-export function mimeType(format: OutputFormat): string {
-  return MIME[canonicalFormat(format)]
-}

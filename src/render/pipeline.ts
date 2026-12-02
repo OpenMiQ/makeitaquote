@@ -16,12 +16,13 @@ import { parseTwitterText } from '../text/twitterText'
 import { isTransparent, parseColor, toCSS } from '../theme/color'
 import { toPixels } from '../theme/resolve'
 import type { FontWeight, LabelTheme, Theme } from '../theme/types'
-import { avatarBox, loadAvatar } from './avatar'
+import { loadAvatar } from './avatar'
 import { drawAvatarWithFade, drawBackground, loadBackgroundImage } from './background'
 import { type Canvas, createCanvas, type Image, type SKRSContext2D } from './canvasFactory'
+import { fontString } from './fontString'
 import { coveringStack, needsGlyphFallback } from './glyphs'
-import { computeLayout, fontString, type Layout, sizeToAvatar, watermarkCorner } from './layout'
-import { boldAdvance, fillText, resolvedWeight, syntheticBoldWidth } from './textStyle'
+import { computeLayout, type Layout, sizeToAvatar, watermarkCorner } from './layout'
+import { fillText, resolvedWeight, syntheticBoldWidth } from './textStyle'
 
 /**
  * Turns `data.text` into styled runs per `data.markdown`.
@@ -87,13 +88,12 @@ export async function renderQuote(data: QuoteData, options: RenderOptions): Prom
 
   drawBackground(ctx, theme, backgroundImage)
 
-  const box = avatarBox(layout)
   drawAvatarWithFade(
     ctx,
     avatar,
     {
       theme: theme.avatar,
-      box,
+      box: layout.avatar,
       initial: effectiveDisplayName(data),
       fallbackFont: familyFor(theme.text.font),
     },
@@ -216,7 +216,7 @@ function drawQuote(
           const weight = resolvedWeight(theme.text.weight, style?.bold)
           ctx.font = fontString(weight, fontSize, stack, style?.italic ?? false)
           const stroke = syntheticBoldWidth(ctx, weight, stack, fontSize)
-          return { width: ctx.measureText(text).width + boldAdvance(stroke) }
+          return { width: ctx.measureText(text).width + stroke }
         },
       }),
     metricsFor: (fontSize) => ({

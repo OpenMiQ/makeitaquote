@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { ValidationError } from '../core/errors'
-import { isTransparent, parseColor, toCSS, toHex, withAlpha } from './color'
+import { isTransparent, parseColor, toCSS, toHex } from './color'
 
 const RED = { r: 255, g: 0, b: 0, a: 1 }
 
@@ -175,17 +175,6 @@ describe('toCSS', () => {
       const parsed = parseColor(input)
       expect(parseColor(toCSS(parsed)).r).toBe(parsed.r)
     }
-  })
-})
-
-describe('withAlpha', () => {
-  it('scales the existing alpha', () => {
-    expect(withAlpha(RED, 0.5)).toBe('rgba(255, 0, 0, 0.5)')
-    expect(withAlpha({ ...RED, a: 0.5 }, 0.5)).toBe('rgba(255, 0, 0, 0.25)')
-  })
-
-  it('stays transparent when the color is', () => {
-    expect(withAlpha({ ...RED, a: 0 }, 1)).toBe('rgba(255, 0, 0, 0)')
   })
 })
 

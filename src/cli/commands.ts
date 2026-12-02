@@ -91,7 +91,7 @@ interface Targets {
  *
  * `all`, `twemoji`/`emoji` and `fonts`/`font` are keywords; everything else is a family name, so `miq install fonts "Dela Gothic One"` installs one family and `miq install "Dela Gothic One"` does exactly the same. `all` means the same as no target: everything.
  */
-export function parseTargets(args: readonly string[]): Targets {
+function parseTargets(args: readonly string[]): Targets {
   const targets: Targets = { all: false, twemoji: false, families: [], defaultFonts: false }
   let sawFontsKeyword = false
 

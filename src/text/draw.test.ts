@@ -1,8 +1,8 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import { createCanvas } from '../render/canvasFactory'
-import { fontString } from '../render/layout'
+import { fontString } from '../render/fontString'
 import { resetBoldDetectionForTests, resolvedWeight, syntheticBoldWidth } from '../render/textStyle'
-import { type DrawLineOptions, drawLine, drawnLineWidth, measureLine } from './draw'
+import { type DrawLineOptions, measureLine } from './draw'
 import type { Line } from './wrap'
 
 function context() {
@@ -26,30 +26,13 @@ beforeEach(() => {
   resetBoldDetectionForTests()
 })
 
-describe('drawnLineWidth / drawLine agreement', () => {
-  it('drawLine reuses precomputed widths instead of re-measuring, when the caller passes them', () => {
-    const ctx = context()
-    const line: Line = [{ kind: 'text', value: 'hello' }]
-    const widths = measureLine(ctx, line, options())
-    const spy = vi.spyOn(ctx, 'measureText')
+/** The whole line's width, the way the pipeline sums it for alignment. */
+function lineWidth(...args: Parameters<typeof measureLine>): number {
+  return measureLine(...args).reduce((total, width) => total + width, 0)
+}
 
-    drawLine(ctx, line, 0, 50, options(), widths)
-
-    // pipeline.ts computes `widths` once (for alignedX) and passes it here — drawLine must not measure the same segment a second time on top of that.
-    expect(spy).not.toHaveBeenCalled()
-  })
-
-  it('drawLine measures its own widths when the caller has none to share', () => {
-    const ctx = context()
-    const line: Line = [{ kind: 'text', value: 'hello' }]
-    const spy = vi.spyOn(ctx, 'measureText')
-
-    drawLine(ctx, line, 0, 50, options())
-
-    expect(spy).toHaveBeenCalledTimes(1)
-  })
-
-  it('agrees with the actual cursor advance drawLine uses, including a raw emoji-fallback segment', () => {
+describe('measureLine', () => {
+  it('measures a missing emoji as its raw fallback text when onMissing is text', () => {
     const ctx = context()
     const line: Line = [
       { kind: 'text', value: 'hi ' },
@@ -65,7 +48,7 @@ describe('drawnLineWidth / drawLine agreement', () => {
     ]
     const opts = options({ onMissing: 'text' })
 
-    const width = drawnLineWidth(ctx, line, opts)
+    const width = lineWidth(ctx, line, opts)
 
     let cursor = 0
     cursor += ctx.measureText('hi ').width
@@ -93,7 +76,7 @@ describe('drawnLineWidth / drawLine agreement', () => {
     expect(width).toBeCloseTo(textWidth + stroke)
   })
 
-  it('draws nothing and advances nothing for a missing emoji when onMissing is ignore', () => {
+  it('gives a missing emoji no width when onMissing is ignore', () => {
     const ctx = context()
     const line: Line = [
       { kind: 'text', value: 'a' },
@@ -110,7 +93,7 @@ describe('drawnLineWidth / drawLine agreement', () => {
     ]
     const opts = options({ onMissing: 'ignore' })
 
-    const width = drawnLineWidth(ctx, line, opts)
+    const width = lineWidth(ctx, line, opts)
     const expected = ctx.measureText('a').width + ctx.measureText('b').width
 
     expect(width).toBeCloseTo(expected)

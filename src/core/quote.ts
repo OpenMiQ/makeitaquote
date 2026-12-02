@@ -5,7 +5,7 @@ import type { AvatarSource, MarkdownMode, QuoteData, QuoteInput, RenderMarkdownM
 
 export const MAX_TEXT_LENGTH = 4000
 export const MAX_NAME_LENGTH = 128
-export const MAX_WATERMARK_LENGTH = 64
+const MAX_WATERMARK_LENGTH = 64
 
 export function emptyQuote(): QuoteData {
   return {

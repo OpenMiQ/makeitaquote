@@ -211,8 +211,6 @@ export function isThemePalette(value: unknown): value is ThemePalette {
   return typeof value === 'string' && PALETTES.has(value)
 }
 
-export const themePaletteNames = Object.keys(themes) as ThemePalette[]
-
 /** The base preset for a palette/layout combination. */
 export function presetFor(palette: ThemePalette, layout: LayoutMode): Theme {
   return themes[palette][layout]

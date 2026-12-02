@@ -122,10 +122,3 @@ export function resolveFamily(request: string): string | null {
   }
   return null
 }
-
-/** Test seam: forgets what this module registered, without touching Skia. */
-export function resetRegistryForTests(): void {
-  registered.length = 0
-  retainedBuffers.clear()
-  invalidateFamilyCache()
-}
